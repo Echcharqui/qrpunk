@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qrpunk"
+version = "1.0.0"
+description = "Turn text into a scannable QR code in your terminal."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["segno>=1.6.6,<2"]
+
+[project.scripts]
+qrpunk = "qrpunk:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["qrpunk"]
