@@ -1,0 +1,9 @@
+README.md
+pyproject.toml
+src/qrpunk.py
+src/qrpunk.egg-info/PKG-INFO
+src/qrpunk.egg-info/SOURCES.txt
+src/qrpunk.egg-info/dependency_links.txt
+src/qrpunk.egg-info/entry_points.txt
+src/qrpunk.egg-info/requires.txt
+src/qrpunk.egg-info/top_level.txt

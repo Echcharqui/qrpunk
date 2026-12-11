@@ -13,7 +13,13 @@ import segno
 CELLS = (" ", "▄", "▀", "█")
 RESET = "\x1b[0m"
 QR_COLORS = "\x1b[38;5;16;48;5;231m"
-BANNER = "\x1b[1;96mQRPUNK\x1b[0m \x1b[95m// SCAN READY\x1b[0m"
+PANEL = "\x1b[48;5;233m"
+RAIL = "\x1b[38;5;45m"
+TITLE = "\x1b[1;38;5;51m"
+READY = "\x1b[38;5;213m"
+META = "\x1b[38;5;250m"
+SIDE_PADDING = "   "
+FRAME_WIDTH = (len(SIDE_PADDING) + 1) * 2
 
 
 def render_rows(qr):
@@ -21,6 +27,28 @@ def render_rows(qr):
     blank_row = bytes(qr.symbol_size(border=4)[0])
     for upper, lower in zip_longest(modules, modules, fillvalue=blank_row):
         yield "".join(CELLS[2 * top + bottom] for top, bottom in zip(upper, lower))
+
+
+def print_frame(qr, width, byte_count):
+    inner_width = width + 2 * len(SIDE_PADDING)
+    title = " QRPUNK "
+    status = " SCAN READY "
+    top_rule = "─" * (inner_width - len(title) - len(status) - 2)
+    print(f"{PANEL}{RAIL}╭─{TITLE}{title}{RESET}{PANEL}{RAIL}{top_rule}"
+          f"{READY}{status}{RAIL}─╮{RESET}")
+
+    blank = f"{PANEL}{RAIL}│{' ' * inner_width}│{RESET}"
+    print(blank)
+    for row in render_rows(qr):
+        print(f"{PANEL}{RAIL}│{SIDE_PADDING}{QR_COLORS}{row}"
+              f"{PANEL}{RAIL}{SIDE_PADDING}│{RESET}")
+    print(blank)
+
+    left = " LOCAL QR "
+    right = f" {byte_count} {'BYTE' if byte_count == 1 else 'BYTES'} "
+    bottom_rule = "─" * (inner_width - len(left) - len(right) - 2)
+    print(f"{PANEL}{RAIL}╰─{META}{left}{RAIL}{bottom_rule}"
+          f"{META}{right}{RAIL}─╯{RESET}")
 
 
 def main():
@@ -45,14 +73,16 @@ def main():
 
     interactive = sys.stdout.isatty()
     width, _ = qr.symbol_size(border=4)
-    if interactive and width > shutil.get_terminal_size().columns:
+    columns = shutil.get_terminal_size().columns if interactive else 0
+    if interactive and width > columns:
         parser.error(f"this QR code needs {width} columns. Widen the terminal or zoom out")
 
     styled = interactive and not args.plain and os.environ.get("TERM") != "dumb"
-    if styled and not os.environ.get("NO_COLOR"):
-        print(BANNER + "\n")
-    for row in render_rows(qr):
-        print(f"{QR_COLORS}{row}{RESET}" if styled else row)
+    if styled and not os.environ.get("NO_COLOR") and width + FRAME_WIDTH <= columns:
+        print_frame(qr, width, len(data.encode("utf-8")))
+    else:
+        for row in render_rows(qr):
+            print(f"{QR_COLORS}{row}{RESET}" if styled else row)
     return 0
 
 
